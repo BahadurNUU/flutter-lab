@@ -15,6 +15,13 @@ class Post {
       body: json['body']
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'title': title,
+      'body': body,
+    };
+  }
 }
 
 Future<List<Post>> fetchPosts() async {
@@ -25,6 +32,26 @@ Future<List<Post>> fetchPosts() async {
   return jsonResponse.map((item) => Post.fromJson(item)).toList();
   } else {
     throw Exception('Failed to load the data. Status Code: ${resp.statusCode}');
+  }
+}
+
+Future<Post> createPost(String title, String body) async {
+  final response = await http.post(
+    Uri.parse('https://jsonplaceholder.typicode.com/posts'),
+    headers: <String, String>{
+      'Content-Type': 'application/json; charset=UTF-8',
+    },
+    body: jsonEncode(<String, dynamic>{
+      'title': title,
+      'body': body,
+      
+    }),
+  );
+
+  if (response.statusCode == 201) {
+    return Post.fromJson(jsonDecode(response.body));
+  } else {
+    throw Exception('Failed to create post. Status Code: ${response.statusCode}');
   }
 }
 

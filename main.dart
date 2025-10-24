@@ -118,6 +118,30 @@ class CreatePostScreen extends StatelessWidget {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _bodyController = TextEditingController();
 
+  Future<void> _savePost(BuildContext context) async {
+    final title = _titleController.text.trim();
+    final body = _bodyController.text.trim();
+
+    if (title.isEmpty || body.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill in both title and body')),
+      );
+      return;
+    }
+
+    try {
+      await createPost(title, body);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Post created successfully!')),
+      );
+      Navigator.pop(context);
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to create post: $e')),
+      );
+    }
+  }
+
 
 
   @override
@@ -147,7 +171,7 @@ class CreatePostScreen extends StatelessWidget {
                 border: OutlineInputBorder(),
                 alignLabelWithHint: true,
               ),
-              maxLines: 8, // Allows for a multi-line body
+              maxLines: 8,
               keyboardType: TextInputType.multiline,
             ),
             const SizedBox(height: 30),
